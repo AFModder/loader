@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build app (electron-builder)
+        run: npm run dist
+
+      - name: Compute build version (date+sha)
+        id: ver
+        shell: bash
+        run: |
+          VERSION="$(date -u +'%Y.%m.%d')+${GITHUB_SHA::7}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Rename artifacts with version
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/versioned
+          for f in out/*.exe out/*.zip; do
+            [ -e "$f" ] || continue
+            base="$(basename "$f")"
+            ext="${base##*.}"
+            name="${base%.*}"
+            cp "$f" "out/versioned/${name}-${{ steps.ver.outputs.version }}.${ext}"
+          done
+
+      - name: Publish/Update rolling release (latest)
+        uses: ncipollo/release-action@v1
+        with:
+          tag: latest
+          name: "Latest (${{ steps.ver.outputs.version }})"
+          prerelease: true
+          allowUpdates: true
+          replacesArtifacts: true
+          artifacts: "out/versioned/*"
+          body: |
+            Rolling build from `main`.
+            Build: `${{ steps.ver.outputs.version }}`
+

@@ -1,0 +1,7 @@
+function Register()
+    return "40 53 57 48 83 EC 38 48 89 6C 24 ?? 48 8B FA 48 89 74 24 ?? 48 8B D9 33 F6 4C 89 74 24 30 ?? ?? ?? ?? ?? ?? ?? ?? 7F ?? E8 ?? ?? 00 00 48 8B F0"
+end
+
+function OnMatchFound(MatchAddress)
+    return MatchAddress
+end

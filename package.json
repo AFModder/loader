@@ -48,16 +48,19 @@
     "appId": "com.afmodder.loader",
     "productName": "AlchemyFactoryModloader",
     "directories": {
+      "buildResources": "build",
       "output": "out"
     },
     "files": [
       "dist/**",
       "dist-electron/**",
+      "build/**",
       "defaults/**",
       "package.json"
     ],
     "asar": true,
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         "nsis",
         "zip"

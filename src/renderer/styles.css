@@ -104,8 +104,16 @@ input {
 }
 
 .title {
+  display: inline-flex;
+  align-items: center;
   font-weight: 700;
   letter-spacing: 0.2px;
+}
+
+.appIcon {
+  width: 28px;
+  height: 28px;
+  display: block;
 }
 
 .tabs {

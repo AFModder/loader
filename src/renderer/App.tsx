@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 type Tab = "settings" | "mods";
 
 export function App() {
+  const appIconUrl = useMemo(() => new URL("../../build/icon.png", import.meta.url).toString(), []);
   const [tab, setTab] = useState<Tab>("settings");
   const [error, setError] = useState<string | null>(null);
 
@@ -64,7 +65,9 @@ export function App() {
     return (
       <div className="app">
         <header className="header">
-          <div className="title">AlchemyFactoryModloader</div>
+          <div className="title">
+            <img className="appIcon" src={appIconUrl} alt="Alchemy Factory Modloader" />
+          </div>
         </header>
         <main className="main">
           <section className="card">
@@ -82,7 +85,9 @@ export function App() {
   return (
     <div className="app">
       <header className="header">
-        <div className="title">AlchemyFactoryModloader</div>
+        <div className="title">
+          <img className="appIcon" src={appIconUrl} alt="Alchemy Factory Modloader" />
+        </div>
         <nav className="tabs">
           {showGameTabs ? (
             <button className={activeTab === "mods" ? "active" : ""} onClick={() => setTab("mods")}>

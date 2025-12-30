@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, Menu } from "electron";
 import path from "node:path";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -23,6 +23,12 @@ function createWindow() {
     ? path.join(process.cwd(), "src", "main", "preload.cjs")
     : path.join(__dirname, "preload.cjs");
 
+  // For packaged builds, this points at "<resources>/app.asar/dist-electron/main/../.."
+  // For dev, it's the project root.
+  const iconPath = isDev
+    ? path.join(process.cwd(), "build", "icon.ico")
+    : path.join(process.resourcesPath, "build", "icon.ico");
+
   const width = 1100;
   const height = 750;
 
@@ -37,12 +43,23 @@ function createWindow() {
     resizable: false,
     maximizable: false,
     fullscreenable: false,
+    // NOTE: On Windows, the taskbar/exe icon primarily comes from electron-builder's "win.icon".
+    // This "icon" helps for some window surfaces (and is used on Linux).
+    icon: iconPath,
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
       preload: preloadPath,
     },
   });
+
+  // Hide the default application menu bar (File/Edit/View/etc) on Windows/Linux.
+  // (On macOS, the application menu lives in the system menu bar and should remain.)
+  if (process.platform !== "darwin") {
+    Menu.setApplicationMenu(null);
+    win.setMenuBarVisibility(false);
+    win.setAutoHideMenuBar(true);
+  }
 
   // Diagnostics for "white window" issues in packaged builds.
   win.webContents.on("did-fail-load", (_evt, errorCode, errorDescription, validatedURL, isMainFrame) => {

@@ -1,6 +1,8 @@
 # Alchemy Factory Modloader
 
-Windows desktop modloader for **Alchemy Factory** built on **Electron**. It installs/configures **UE4SS**, and browses/install/enables mods from a GitHub repo (no separate mod hosting required).
+Modloader for **Alchemy Factory**. It installs/configures **UE4SS**, and browses/install/enables mods from a GitHub repo (no separate mod hosting required).
+
+![Mods screen](docs/assets/mods-screen.png)
 
 ## Features
 - Configure the game install folder (Steam auto-detect + manual browse).

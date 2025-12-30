@@ -35,6 +35,8 @@ jobs:
 
       - name: Build app (electron-builder)
         run: npm run dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Compute build version (date+sha)
         id: ver
@@ -58,6 +60,8 @@ jobs:
 
       - name: Publish/Update rolling release (latest)
         uses: ncipollo/release-action@v1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag: latest
           name: "Latest (${{ steps.ver.outputs.version }})"

@@ -1,10 +1,22 @@
 import { app, BrowserWindow } from "electron";
 import path from "node:path";
+import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { registerIpcHandlers } from "./ipc.js";
 
 const isDev = !app.isPackaged;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+async function writeLog(line: string) {
+  try {
+    const logDir = path.join(app.getPath("userData"), "logs");
+    const logPath = path.join(logDir, "main.log");
+    await fs.mkdir(logDir, { recursive: true });
+    await fs.appendFile(logPath, `[${new Date().toISOString()}] ${line}\n`, "utf8");
+  } catch {
+    // ignore logging failures
+  }
+}
 
 function createWindow() {
   const preloadPath = isDev
@@ -30,6 +42,22 @@ function createWindow() {
       nodeIntegration: false,
       preload: preloadPath,
     },
+  });
+
+  // Diagnostics for "white window" issues in packaged builds.
+  win.webContents.on("did-fail-load", (_evt, errorCode, errorDescription, validatedURL, isMainFrame) => {
+    void writeLog(
+      `did-fail-load mainFrame=${isMainFrame} code=${errorCode} desc=${errorDescription} url=${validatedURL}`,
+    );
+  });
+  win.webContents.on("render-process-gone", (_evt, details) => {
+    void writeLog(`render-process-gone reason=${details.reason} exitCode=${details.exitCode ?? "?"}`);
+  });
+  win.webContents.on("unresponsive", () => {
+    void writeLog("webContents unresponsive");
+  });
+  win.webContents.on("console-message", (_evt, level, message, line, sourceId) => {
+    void writeLog(`renderer console[level=${level}] ${sourceId}:${line} ${message}`);
   });
 
   if (isDev) {

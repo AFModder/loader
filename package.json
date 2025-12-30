@@ -2,6 +2,8 @@
   "name": "loader",
   "version": "1.0.0",
   "main": "dist-electron/main/main.js",
+  "author": "AFModder",
+  "description": "Alchemy Factory Modloader",
   "scripts": {
     "dev": "concurrently -k -n VITE,TSC,ELECTRON \"vite --port 5173\" \"tsc -p tsconfig.main.json --watch --preserveWatchOutput\" \"wait-on tcp:5173 file:dist-electron/main/main.js file:src/main/preload.cjs && electron .\"",
     "build:renderer": "vite build",
